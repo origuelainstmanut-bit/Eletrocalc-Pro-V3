@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>EletroCalc Pro V3</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body{
+  margin:0;
+  padding:16px;
+  font-family:Arial, sans-serif;
+  background:#0f172a;
+  color:white;
+}
+
+.container{
+  max-width:960px;
+  margin:auto;
+}
+
+h1{
+  text-align:center;
+  color:#38bdf8;
+  margin-bottom:4px;
+}
+
+.sub{
+  text-align:center;
+  color:#cbd5e1;
+  font-size:14px;
+  margin-bottom:18px;
+}
+
+.card{
+  background:#1e293b;
+  padding:16px;
+  border-radius:16px;
+  margin-bottom:16px;
+  box-shadow:0 0 14px rgba(0,0,0,0.28);
+}
+
+.aviso{
+  background:#334155;
+  color:#e2e8f0;
+  font-size:13px;
+  line-height:1.5;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+
+.grid3{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:12px;
+}
+
+@media(max-width:760px){
+  .grid,.grid3{
+    grid-template-columns:1fr;
+  }
+}
+
+label{
+  display:block;
+  margin-top:12px;
+  font-weight:bold;
+  font-size:14px;
+}
+
+input,select,textarea,button{
+  width:100%;
+  padding:12px;
+  margin-top:6px;
+  border-radius:10px;
+  border:none;
+  box-sizing:border-box;
+  font-size:15px;
+}
+
+input,select,textarea{
+  background:white;
+  color:black;
+}
+
+button{
+  background:#0ea5e9;
+  color:white;
+  font-weight:bold;
+  margin-top:14px;
+  cursor:pointer;
+}
+
+button:hover{
+  opacity:0.92;
+}
+
+.pdf{
+  background:#22c55e;
+}
+
+.clean{
+  background:#64748b;
+}
+
+.tabs{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin-bottom:16px;
+}
+
+@media(max-width:760px){
+  .tabs{
+    grid-template-columns:1fr 1fr;
+  }
+}
+
+.tabbtn{
+  background:#334155;
+  color:white;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  font-weight:bold;
+}
+
+.tabbtn.active{
+  background:#0ea5e9;
+}
+
+.tab{
+  display:none;
+}
+
+.tab.active{
+  display:block;
+}
+
+.resultado{
+  margin-top:16px;
+  background:#020617;
+  border:1px solid #38bdf8;
+  border-radius:12px;
+  padding:14px;
+  white-space:pre-wrap;
+  line-height:1.55;
+  font-size:14px;
+}
+
+.footer{
+  text-align:center;
+  color:#94a3b8;
+  font-size:12px;
+  margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>⚡ EletroCalc Pro V3</h1>
+
+<div class="sub">
+Memória de cálculo elétrica — BT, MT, cabos, queda de tensão, curto-circuito e transformadores
+</div>
+
+<div class="card aviso">
+Esta ferramenta gera cálculos orientativos e memória técnica.
+O dimensionamento final deve ser validado por profissional habilitado, considerando ABNT NBR 5410,
+ABNT NBR 14039, guias técnicos, tabelas oficiais, condições reais de instalação, fabricante e concessionária.
+</div>
+
+<div class="card">
+<h2>1. Identificação Técnica</h2>
+
+<div class="grid">
+  <div>
+    <label>Responsável técnico / usuário</label>
+    <input id="responsavel" placeholder="Ex.: Flavio Henrique Origuela Meira">
+  </div>
+
+  <div>
+    <label>CREA / Registro</label>
+    <input id="crea" placeholder="Ex.: CREA-RJ ...">
+  </div>
+</div>
+
+<div class="grid">
+  <div>
+    <label>Empresa</label>
+    <input id="empresa" placeholder="Ex.: EletroCalc Engenharia">
+  </div>
+
+  <div>
+    <label>Cliente</label>
+    <input id="cliente" placeholder="Ex.: Cliente / Unidade">
+  </div>
+</div>
+
+<div class="grid">
+  <div>
+    <label>Projeto</label>
+    <input id="projeto" placeholder="Ex.: Alimentadores do QGBT">
+  </div>
+
+  <div>
+    <label>Circuito / TAG</label>
+    <input id="circuito" placeholder="Ex.: AL-CCM-01">
+  </div>
+</div>
+
+<div class="grid3">
+  <div>
+    <label>Revisão</label>
+    <input id="revisao" value="Rev. 00">
+  </div>
+
+  <div>
+    <label>Local</label>
+    <input id="local" placeholder="Ex.: SE-6210">
+  </div>
+
+  <div>
+    <label>Modo</label>
+    <select id="modo">
+      <option>Industrial</option>
+      <option>Residencial</option>
+      <option>Predial</option>
+      <option>Subestação</option>
+      <option>Petrobras / EPC</option>
+      <option>Automação</option>
+    </select>
+  </div>
+</div>
+
+<label>Observações gerais da memória</label>
+<textarea id="obsGerais" rows="3" placeholder="Ex.: Valores preliminares para estudo técnico. Conferir tabelas oficiais e condições de instalação."></textarea>
+
+</div>
+
+<div class="card">
+
+<div class="tabs">
+  <button class="tabbtn active" onclick="abrirAba('corrente', this)">Corrente</button>
+  <button class="tabbtn" onclick="abrirAba('potencia', this)">Potência</button>
+  <button class="tabbtn" onclick="abrirAba('cabos', this)">Cabos</button>
+  <button class="tabbtn" onclick="abrirAba('queda', this)">Queda</button>
+  <button class="tabbtn" onclick="abrirAba('curto', this)">Curto</button>
+  <button class="tabbtn" onclick="abrirAba('trafo', this)">Transformador</button>
+</div>
+
+<div id="corrente" class="tab active">
+<h2>2. Cálculo de Corrente</h2>
+
+<div class="grid">
+  <div>
+    <label>Sistema elétrico</label>
+    <select id="corrSistema">
+      <option value="mono">Monofásico</option>
+      <option value="bifasico">Bifásico</option>
+      <option value="tri" selected>Trifásico</option>
+      <option value="cc">Corrente contínua</option>
+    </select>
+  </div>
+
+  <div>
+    <label>Potência</label>
+    <input id="corrPotencia" type="number" value="10" step="0.01">
+  </div>
+</div>
+
+<div class="grid">
+  <div>
+    <label>Unidade da potência</label>
+    <select id="corrUnidade">
+      <option value="W">W</option>
+      <option value="kW" selected>kW</option>
+      <option value="VA">VA</option>
+      <option value="kVA">kVA</option>
+      <option value="CV">CV</option>
+      <option value="HP">HP</option>
+    </select>
+  </div>
+
+  <div>
+    <label>Tensão nominal V</label>
+    <input id="corrTensao" type="number" value="380" step="0.01">
+  </div>
+</div>
+
+<div class="grid">
+  <div>
+    <label>Fator de potência</label>
+    <input id="corrFP" type="number" value="0.92" step="0.01">
+  </div>
+
+  <div>
+    <label>Rendimento η</label>
+    <input id="corrEta" type="number" value="0.95" step="0.01">
+  </div>
+</div>
+
+<button onclick="calcularCorrente()">Calcular Corrente</button>
+</div>
+
+<div id="potencia" class="tab">
+<h2>3. Cálculo de Potência</h2>
+
+<div class="grid">
+  <div>
+    <label>Sistema elétrico</label>
+    <select id="potSistema">
+      <option value="mono">Monofásico</option>
+      <option value="tri" selected>Trifásico</option>
+    </select>
+  </div>
+
+  <div>
+    <label>Corrente A</label>
+    <input id="potCorrente" type="number" value="20" step="0.01">
+  </div>
+</div>
+
+<div class="grid">
+  <div>
+    <label>Tensão V</label>
+    <input id="potTensao" type="number" value="380" step="0.01">
+  </div>
+
+  <div>
+    <label>Fator de potência</label>
+    <input id="potFP" type="number" value="0.92" step="0.01">
+  </div>
+</div>
+
+<button onclick="calcularPotencia()">Calcular Potência</button>
+</div>
+
+<div id="cabos" class="tab">
+<h2>4. Dimensionamento Orientativo de Cabos</h2>
+
+<div class="grid">
+  <div>
+    <label>Classe da instalação</label>
+    <select id="cabClasse">
+      <option value="BT">Baixa tensão — ABNT NBR 5410</option>
+      <option value="MT">Média tensão — ABNT NBR 14039</option>
+    </select>
+  </div>
+
+  <div>
+    <label>Tipo de carga</label>
+    <select id="cabCarga">
+      <option value="iluminacao">Iluminação</option>
+      <option value="forca" selected>Força / Tomadas</option>
+      <option value="motor">Motor</option>
+      <option value="controle">Controle / Sinalização</option>
+    </select>
+  </div>
+</div>
+
+<div class="grid">
+  <div>
+    <label>Material do condutor</label>
+    <select id="cabMaterial">
+      <option value="cobre" selected>Cobre</option>
+      <option value="aluminio">Alumínio</option>
+    </select>
+  </div>
+
+  <div>
+    <label>Isolação</label>
+    <select id="cabIsolacao">
+      <option value="PVC70">PVC / LSHF 70°C</option>
+      <option value="XLPE90" selected>XLPE / EPR / HEPR 90°C</option>
+      <option value="EPR105">EPR 105°C</option>
+    </select>
+  </div>
+</div>
+
+<div class="grid">
+  <div>
+    <label>Método de instalação</label>
+    <select id="cabMetodo">
+      <option value="A1">A1</option>
+      <option value="A2">A2</option>
+      <option value="B1" selected>B1</option>
+      <option value="B2">B2</option>
+      <option value="C">C</option>
+      <option value="D">D</option>
+      <option value="E">E</option>
+      <option value="F">F</option>
+      <option value="G">G</option>
+    </select>
+  </div>
+
+  <div>
+    <label>Corrente de projeto A</label>
+    <input id="cabCorrente" type="number" value="40" step="0.01">
+  </div>
+</div>
+<div class="grid">
+  <div>
+    <label>Fator de correção temperatura</label>
+    <input id="cabFct" type="number" value="1" step="0.01">
+  </div>
+
+  <div>
+    <label>Fator de correção agrupamento</label>
+    <input id="cabFcg" type="number" value="1" step="0.01">
+  </div>
+</div>
+
+<div class="grid">
+  <div>
+    <label>Fator de correção adicional</label>
+    <input id="cabFca" type="number" value="1" step="0.01">
+  </div>
+
+  <div>
+    <label>Iz tabelado opcional A</label>
+    <input id="cabIz" type="number" placeholder="Opcional, conforme tabela oficial">
+  </div>
+</div>
+
+<button onclick="calcularCabos()">Dimensionar Cabo</button>
+</div>
+
+<div id="queda" class="tab">
+<h2>5. Queda de Tensão</h2>
+
+<div class="grid">
+  <div>
+    <label>Sistema elétrico</label>
+    <select id="qSistema">
+      <option value="mono">Monofásico</option>
+      <option value="tri" selected>Trifásico</option>
+      <option value="cc">Corrente contínua</option>
+    </select>
+  </div>
+
+  <div>
+    <label>Material</label>
+    <select id="qMaterial">
+      <option value="cobre">Cobre</option>
+      <option value="aluminio">Alumínio</option>
+    </select>
+  </div>
+</div>
+
+<div class="grid">
+  <div>
+    <label>Seção mm²</label>
+    <input id="qSecao" type="number" value="10" step="0.01">
+  </div>
+
+  <div>
+    <label>Corrente A</label>
+    <input id="qCorrente" type="number" value="40" step="0.01">
+  </div>
+</div>
+
+<div class="grid">
+  <div>
+    <label>Comprimento m</label>
+    <input id="qComprimento" type="number" value="50" step="0.01">
+  </div>
+
+  <div>
+    <label>Tensão V</label>
+    <input id="qTensao" type="number" value="380" step="0.01">
+  </div>
+</div>
+
+<div class="grid">
+  <div>
+    <label>Fator de potência</label>
+    <input id="qFP" type="number" value="0.92" step="0.01">
+  </div>
+
+  <div>
+    <label>Limite de queda %</label>
+    <input id="qLimite" type="number" value="4" step="0.1">
+  </div>
+</div>
+
+<button onclick="calcularQueda()">Calcular Queda</button>
+</div>
+
+<div id="curto" class="tab">
+<h2>6. Curto-Circuito Térmico do Condutor</h2>
+
+<div class="grid">
+  <div>
+    <label>Corrente de curto-circuito kA</label>
+    <input id="ccI" type="number" value="10" step="0.01">
+  </div>
+
+  <div>
+    <label>Tempo de atuação s</label>
+    <input id="ccT" type="number" value="0.5" step="0.01">
+  </div>
+</div>
+
+<label>Fator k</label>
+<select id="ccK">
+  <option value="115">115 - Cu PVC 70°C</option>
+  <option value="143" selected>143 - Cu XLPE/EPR 90°C</option>
+  <option value="76">76 - Al PVC 70°C</option>
+  <option value="94">94 - Al XLPE/EPR 90°C</option>
+</select>
+
+<button onclick="calcularCurto()">Calcular Seção por Curto</button>
+</div>
+
+<div id="trafo" class="tab">
+<h2>7. Transformador</h2>
+
+<div class="grid">
+  <div>
+    <label>Potência kVA</label>
+    <input id="trKva" type="number" value="500" step="0.01">
+  </div>
+
+  <div>
+    <label>Tensão primária V</label>
+    <input id="trVp" type="number" value="13800" step="0.01">
+  </div>
+</div>
+
+<div class="grid">
+  <div>
+    <label>Tensão secundária V</label>
+    <input id="trVs" type="number" value="380" step="0.01">
+  </div>
+
+  <div>
+    <label>Impedância %</label>
+    <input id="trZ" type="number" value="5.5" step="0.1">
+  </div>
+</div>
+
+<button onclick="calcularTrafo()">Calcular Transformador</button>
+</div>
+
+<div class="resultado" id="resultado">
+Resultado aparecerá aqui.
+</div>
+
+<button class="pdf" onclick="gerarPDF()">📄 Gerar PDF da Memória de Cálculo</button>
+<button class="clean" onclick="limpar()">Limpar Resultado</button>
+
+</div>
+
+<div class="footer">
+© 2026 Flavio Henrique Origuela Meira. Todos os direitos reservados.
+</div>
+
+</div>
+
+<script>
+
+let memoria = "";
+
+const secoes = [
+  0.5, 0.75, 1, 1.5, 2.5, 4, 6, 10, 16, 25, 35, 50,
+  70, 95, 120, 150, 185, 240, 300, 400, 500, 630, 800, 1000
+];
+
+const rho = {
+  cobre: 0.017241,
+  aluminio: 0.028264
+};
+
+function n(id){
+  return parseFloat(document.getElementById(id).value) || 0;
+}
+
+function v(id){
+  return document.getElementById(id).value;
+}
+
+function cabecalhoMemoria(titulo){
+  let data = new Date().toLocaleString("pt-BR");
+
+  return `
+ELETROCALC PRO V3 - MEMÓRIA DE CÁLCULO
+
+${titulo}
+
+1. IDENTIFICAÇÃO TÉCNICA
+Responsável técnico / usuário: ${v("responsavel") || "Não informado"}
+CREA / Registro: ${v("crea") || "Não informado"}
+Empresa: ${v("empresa") || "Não informado"}
+Cliente: ${v("cliente") || "Não informado"}
+Projeto: ${v("projeto") || "Não informado"}
+Circuito / TAG: ${v("circuito") || "Não informado"}
+Revisão: ${v("revisao") || "Não informado"}
+Local: ${v("local") || "Não informado"}
+Modo: ${v("modo") || "Não informado"}
+Data de emissão: ${data}
+
+Observações gerais:
+${v("obsGerais") || "Não informado"}
+
+`;
+}
+
+function abrirAba(id, btn){
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll(".tabbtn").forEach(b => b.classList.remove("active"));
+
+  document.getElementById(id).classList.add("active");
+  btn.classList.add("active");
+}
+
+function converterPotencia(valor, unidade){
+  if(unidade === "W") return valor;
+  if(unidade === "kW") return valor * 1000;
+  if(unidade === "VA") return valor;
+  if(unidade === "kVA") return valor * 1000;
+  if(unidade === "CV") return valor * 735.49875;
+  if(unidade === "HP") return valor * 745.699872;
+  return valor;
+}
+
+function proximaSecao(valor){
+  for(let s of secoes){
+    if(s >= valor) return s;
+  }
+  return secoes[secoes.length - 1];
+}
+
+function corrente(P, unidade, sistema, V, fp, eta){
+  let aparente = unidade === "VA" || unidade === "kVA";
+
+  if(sistema === "tri"){
+    return aparente ? P / (Math.sqrt(3) * V) : P / (Math.sqrt(3) * V * fp * eta);
+  }
+
+  if(sistema === "mono" || sistema === "bifasico"){
+    return aparente ? P / V : P / (V * fp * eta);
+  }
+
+  return P / V;
+}
+
+function secaoMinima(tipo, material, classe){
+  if(classe === "MT"){
+    return material === "cobre" ? 10 : 16;
+  }
+
+  if(material === "aluminio"){
+    if(tipo === "controle") return 4;
+    return 16;
+  }
+
+  if(tipo === "iluminacao") return 1.5;
+  if(tipo === "controle") return 0.5;
+
+  return 2.5;
+}
+
+function secaoPE(s, material){
+  if(material === "aluminio"){
+    if(s <= 16) return 16;
+    if(s <= 35) return 16;
+    return proximaSecao(s / 2);
+  }
+
+  if(s <= 16) return s;
+  if(s <= 35) return 16;
+
+  return proximaSecao(s / 2);
+}
+
+function secaoNeutro(s){
+  if(s <= 25) return s;
+  if(s === 35) return 25;
+  if(s === 50) return 25;
+  if(s === 70) return 35;
+  if(s === 95) return 50;
+  if(s === 120) return 70;
+  if(s === 150) return 70;
+  if(s === 185) return 95;
+  if(s === 240) return 120;
+  if(s === 300) return 150;
+  if(s === 400) return 185;
+
+  return proximaSecao(s / 2);
+}
+
+function estimarIz(secao, material, isolacao, metodo){
+  let base = material === "cobre" ? 11 : 8.5;
+  let expo = 0.72;
+
+  let fatorIsolacao = 1;
+  if(isolacao === "PVC70") fatorIsolacao = 0.88;
+  if(isolacao === "XLPE90") fatorIsolacao = 1;
+  if(isolacao === "EPR105") fatorIsolacao = 1.05;
+
+  let fatorMetodo = {
+    A1:0.78,
+    A2:0.72,
+    B1:0.88,
+    B2:0.82,
+    C:1.00,
+    D:0.95,
+    E:1.08,
+    F:1.12,
+    G:1.18
+  }[metodo] || 0.88;
+
+  return base * Math.pow(secao, expo) * fatorIsolacao * fatorMetodo;
+}
+
+function queda(secao, material, sistema, L, I, V, fp){
+  let Rkm = rho[material] * 1000 / secao;
+  let Xkm = 0.08;
+  let Lkm = L / 1000;
+  let sen = Math.sqrt(Math.max(0, 1 - fp * fp));
+
+  let dV = 0;
+
+  if(sistema === "tri"){
+    dV = Math.sqrt(3) * I * Lkm * (Rkm * fp + Xkm * sen);
+  }else if(sistema === "cc"){
+    dV = 2 * I * Lkm * Rkm;
+  }else{
+    dV = 2 * I * Lkm * (Rkm * fp + Xkm * sen);
+  }
+
+  return {
+    volts: dV,
+    perc: (dV / V) * 100,
+    Rkm: Rkm,
+    Xkm: Xkm
+  };
+}
+
+function calcularCorrente(){
+  let P = converterPotencia(n("corrPotencia"), v("corrUnidade"));
+  let I = corrente(P, v("corrUnidade"), v("corrSistema"), n("corrTensao"), n("corrFP"), n("corrEta"));
+
+  memoria = cabecalhoMemoria("2. CÁLCULO DE CORRENTE") + `
+2. DADOS DE ENTRADA
+Sistema elétrico: ${v("corrSistema")}
+Potência informada: ${n("corrPotencia")} ${v("corrUnidade")}
+Potência convertida: ${(P / 1000).toFixed(3)} kW ou kVA equivalente
+Tensão nominal: ${n("corrTensao")} V
+Fator de potência: ${n("corrFP")}
+Rendimento: ${n("corrEta")}
+
+3. FÓRMULAS APLICADAS
+Monofásico / bifásico:
+I = P / (V × FP × η)
+
+Trifásico:
+I = P / (√3 × V × FP × η)
+
+Corrente contínua:
+I = P / V
+
+4. RESULTADO
+Corrente de projeto Ib = ${I.toFixed(2)} A
+
+5. REFERÊNCIAS TÉCNICAS
+- ABNT NBR 5410 para instalações de baixa tensão.
+- ABNT NBR 14039 para instalações de média tensão.
+- Guias técnicos de dimensionamento de cabos BT/MT.
+`;
+
+  document.getElementById("resultado").textContent = memoria;
+}
+
+function calcularPotencia(){
+  let I = n("potCorrente");
+  let Vt = n("potTensao");
+  let fp = n("potFP");
+  let S = 0;
+
+  if(v("potSistema") === "tri"){
+    S = Math.sqrt(3) * Vt * I;
+  }else{
+    S = Vt * I;
+  }
+
+  let P = S * fp;
+  let Q = Math.sqrt(Math.max(0, S * S - P * P));
+
+  memoria = cabecalhoMemoria("3. CÁLCULO DE POTÊNCIA") + `
+2. DADOS DE ENTRADA
+Sistema elétrico: ${v("potSistema")}
+Tensão: ${Vt} V
+Corrente: ${I} A
+Fator de potência: ${fp}
+
+3. FÓRMULAS APLICADAS
+Monofásico:
+S = V × I
+
+Trifásico:
+S = √3 × V × I
+
+Potência ativa:
+P = S × FP
+
+Potência reativa:
+Q = √(S² - P²)
+
+4. RESULTADOS
+Potência aparente S = ${(S / 1000).toFixed(3)} kVA
+Potência ativa P = ${(P / 1000).toFixed(3)} kW
+Potência reativa Q = ${(Q / 1000).toFixed(3)} kvar
+`;
+
+  document.getElementById("resultado").textContent = memoria;
+}
+
+function calcularCabos(){
+  let I = n("cabCorrente");
+  let ftotal = n("cabFct") * n("cabFcg") * n("cabFca");
+
+  if(ftotal <= 0){
+    alert("Os fatores de correção devem ser maiores que zero.");
+    return;
+  }
+
+  let Icorr = I / ftotal;
+  let classe = v("cabClasse");
+  let carga = v("cabCarga");
+  let material = v("cabMaterial");
+  let isolacao = v("cabIsolacao");
+  let metodo = v("cabMetodo");
+  let izManual = n("cabIz");
+
+  let sMin = secaoMinima(carga, material, classe);
+
+  let sCorr = secoes[secoes.length - 1];
+  let izUsado = 0;
+  let criterioIz = izManual > 0 ? "Iz informado manualmente pelo usuário" : "Iz estimado internamente pelo app";
+
+  for(let s of secoes){
+    let iz = izManual > 0 ? izManual : estimarIz(s, material, isolacao, metodo);
+
+    if(iz >= Icorr){
+      sCorr = s;
+      izUsado = iz;
+      break;
+    }
+  }
+
+  let sFinal = proximaSecao(Math.max(sMin, sCorr));
+  let pe = secaoPE(sFinal, material);
+  let neutro = secaoNeutro(sFinal);
+
+  memoria = cabecalhoMemoria("4. DIMENSIONAMENTO ORIENTATIVO DE CABOS") + `
+2. BASE DE CRITÉRIOS
+O dimensionamento deve atender, no mínimo:
+- seção mínima;
+- capacidade de condução de corrente;
+- queda de tensão;
+- curto-circuito;
+- sobrecarga;
+- proteção contra choques elétricos, quando aplicável.
+
+3. DADOS DE ENTRADA
+Classe da instalação: ${classe}
+Tipo de carga: ${carga}
+Material do condutor: ${material}
+Isolação: ${isolacao}
+Método de instalação: ${metodo}
+Corrente de projeto Ib: ${I.toFixed(2)} A
+Fator temperatura: ${n("cabFct")}
+Fator agrupamento: ${n("cabFcg")}
+Fator adicional: ${n("cabFca")}
+Fator total: ${ftotal.toFixed(3)}
+
+4. CÁLCULO DA CORRENTE CORRIGIDA
+I corrigida = Ib / fator total
+I corrigida = ${I.toFixed(2)} / ${ftotal.toFixed(3)}
+I corrigida = ${Icorr.toFixed(2)} A
+
+5. RESULTADOS POR CRITÉRIO
+Seção mínima: ${sMin} mm²
+Seção por capacidade de condução de corrente: ${sCorr} mm²
+Iz considerado: ${izUsado.toFixed(2)} A
+Critério Iz: ${criterioIz}
+
+6. RESULTADO PRELIMINAR
+Seção recomendada preliminar: ${sFinal} mm²
+Condutor de proteção PE orientativo: ${pe} mm²
+Condutor neutro orientativo: ${neutro} mm²
+
+7. OBSERVAÇÃO TÉCNICA
+O resultado deve ser confrontado com tabelas oficiais da NBR aplicável e/ou fabricante,
+fatores de correção reais, método de instalação, agrupamento, temperatura, curto-circuito,
+queda de tensão, proteção contra sobrecarga e condições de instalação.
+`;
+
+  document.getElementById("resultado").textContent = memoria;
+}
+
+function calcularQueda(){
+  let q = queda(n("qSecao"), v("qMaterial"), v("qSistema"), n("qComprimento"), n("qCorrente"), n("qTensao"), n("qFP"));
+  let status = q.perc <= n("qLimite") ? "CONFORME" : "NÃO CONFORME";
+
+  memoria = cabecalhoMemoria("5. VERIFICAÇÃO DE QUEDA DE TENSÃO") + `
+2. DADOS DE ENTRADA
+Sistema elétrico: ${v("qSistema")}
+Material: ${v("qMaterial")}
+Seção do condutor: ${n("qSecao")} mm²
+Corrente: ${n("qCorrente")} A
+Comprimento: ${n("qComprimento")} m
+Tensão nominal: ${n("qTensao")} V
+Fator de potência: ${n("qFP")}
+Limite adotado: ${n("qLimite")} %
+
+3. PARÂMETROS ESTIMADOS
+Resistência: ${q.Rkm.toFixed(4)} ohm/km
+Reatância: ${q.Xkm.toFixed(4)} ohm/km
+
+4. RESULTADO
+Queda de tensão: ${q.volts.toFixed(2)} V
+Queda percentual: ${q.perc.toFixed(2)} %
+Status: ${status}
+
+5. OBSERVAÇÃO
+A verificação final deve utilizar parâmetros reais do cabo, temperatura de operação,
+arranjo físico, método de instalação e tabelas oficiais do fabricante/norma.
+`;
+
+  document.getElementById("resultado").textContent = memoria;
+}
+
+function calcularCurto(){
+  let I = n("ccI") * 1000;
+  let t = n("ccT");
+  let k = n("ccK");
+
+  let s = (I * Math.sqrt(t)) / k;
+  let sp = proximaSecao(s);
+
+  memoria = cabecalhoMemoria("6. VERIFICAÇÃO TÉRMICA POR CURTO-CIRCUITO") + `
+2. DADOS DE ENTRADA
+Corrente de curto-circuito: ${n("ccI")} kA
+Tempo de atuação da proteção: ${t} s
+Fator k adotado: ${k}
+
+3. FÓRMULA APLICADA
+S = Icc × √t / k
+
+4. RESULTADO
+Seção calculada: ${s.toFixed(2)} mm²
+Seção padronizada recomendada: ${sp} mm²
+
+5. OBSERVAÇÃO
+A validação final deve considerar o tipo de cabo, temperatura inicial e final,
+material do condutor, isolação, dispositivo de proteção e tempo real de atuação.
+`;
+
+  document.getElementById("resultado").textContent = memoria;
+}
+
+function calcularTrafo(){
+  let kva = n("trKva");
+  let Vp = n("trVp");
+  let Vs = n("trVs");
+  let z = n("trZ");
+
+  let Ip = (kva * 1000) / (Math.sqrt(3) * Vp);
+  let Is = (kva * 1000) / (Math.sqrt(3) * Vs);
+  let IccSec = Is / (z / 100);
+
+  memoria = cabecalhoMemoria("7. CÁLCULO DE TRANSFORMADOR") + `
+2. DADOS DE ENTRADA
+Potência: ${kva} kVA
+Tensão primária: ${Vp} V
+Tensão secundária: ${Vs} V
+Impedância: ${z} %
+
+3. FÓRMULAS APLICADAS
+Corrente trifásica:
+I = S / (√3 × V)
+
+Curto-circuito estimado no secundário:
+Icc = In / (Z% / 100)
+
+4. RESULTADOS
+Corrente primária: ${Ip.toFixed(2)} A
+Corrente secundária: ${Is.toFixed(2)} A
+Curto-circuito estimado no secundário: ${IccSec.toFixed(2)} A
+Curto-circuito estimado no secundário: ${(IccSec / 1000).toFixed(2)} kA
+
+5. OBSERVAÇÃO
+O curto-circuito real depende da impedância da rede a montante, cabos, transformador,
+conexões, contribuição de motores e condições da concessionária.
+`;
+
+  document.getElementById("resultado").textContent = memoria;
+}
+
+function gerarPDF(){
+  if(memoria.trim() === ""){
+    alert("Faça um cálculo antes de gerar o PDF.");
+    return;
+  }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  let y = 15;
+  let linhas = doc.splitTextToSize(memoria, 185);
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(16);
+  doc.text("ELETROCALC PRO V3", 105, y, {align:"center"});
+
+  y += 7;
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
+  doc.text("Memória de cálculo elétrica orientativa", 105, y, {align:"center"});
+
+  y += 10;
+
+  doc.setFontSize(8);
+
+  linhas.forEach(linha => {
+    if(y > 282){
+      doc.addPage();
+      y = 15;
+    }
+
+    doc.text(linha, 12, y);
+    y += 4.5;
+  });
+
+  doc.setFontSize(8);
+  doc.text("© 2026 Flavio Henrique Origuela Meira. Todos os direitos reservados.", 105, 290, {align:"center"});
+
+  doc.save("eletrocalc_pro_v3_memoria_calculo.pdf");
+}
+
+function limpar(){
+  memoria = "";
+  document.getElementById("resultado").textContent = "Resultado aparecerá aqui.";
+}
+
+</script>
+
+</body>
+</html>
